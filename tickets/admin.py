@@ -1,0 +1,20 @@
+from django.contrib import admin
+from .models import Category, Ticket
+
+
+@admin.register(Category)
+class CategoryAdmin(admin.ModelAdmin):
+    list_display = ("name", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("name",)
+
+
+@admin.register(Ticket)
+class TicketAdmin(admin.ModelAdmin):
+    list_display = (
+        "ticket_no", "title", "category", "priority",
+        "status", "created_by", "assigned_to", "created_at",
+    )
+    list_filter = ("status", "priority", "category")
+    search_fields = ("ticket_no", "title", "flat_number")
+    readonly_fields = ("ticket_no", "created_at", "updated_at")

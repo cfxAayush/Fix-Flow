@@ -1,0 +1,62 @@
+{% extends "base.html" %}
+
+{% block title %}Login — Fix-Flow{% endblock %}
+
+{% block content %}
+  <h1>Login</h1>
+  <form id="login-form">
+    {% csrf_token %}
+    <label>
+      Username
+      <input type="text" name="username" required>
+    </label>
+    <br>
+    <label>
+      Password
+      <input type="password" name="password" required>
+    </label>
+    <br>
+    <button type="submit">Login</button>
+  </form>
+  <p id="login-message"></p>
+  <p><a href="/register/">Register</a></p>
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    const form = document.getElementById("login-form");
+    const message = document.getElementById("login-message");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const username = form.username.value;
+      const password = form.password.value;
+
+      message.textContent = "Logging in...";
+
+      const res = await fetch("/api/auth/login/", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({ username, password }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        message.textContent = data.detail || "Login failed";
+        return;
+      }
+
+      message.textContent = "Login OK — role: " + data.role;
+      window.location.href = "/dashboard/";
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% block title %}My Tickets — Fix-Flow{% endblock %}
+
+{% block content %}
+  <h1>My Tickets</h1>
+  <p id="status-msg">Loading...</p>
+  <ul id="ticket-list"></ul>
+
+  <script>
+    async function loadTickets() {
+      const msg = document.getElementById("status-msg");
+      const list = document.getElementById("ticket-list");
+
+      const res = await fetch("/api/tickets/", { credentials: "same-origin" });
+      if (!res.ok) {
+        msg.textContent = "Tickets load nahi ho paaye.";
+        return;
+      }
+
+      const tickets = await res.json();
+      if (tickets.length === 0) {
+        msg.textContent = "Abhi koi ticket nahi hai.";
+        return;
+      }
+
+      msg.textContent = "";
+      tickets.forEach((t) => {
+        const li = document.createElement("li");
+        const strong = document.createElement("strong");
+        strong.textContent = t.ticket_no;
+        li.append(strong, ` — ${t.title} [${t.status}]`);
+        list.appendChild(li);
+      });
+    }
+
+    loadTickets();
+  </script>
+{% endblock %}
