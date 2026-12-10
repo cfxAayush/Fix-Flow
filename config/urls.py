@@ -18,7 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 from accounts.views import login_page, dashboard_page
 from accounts.views import login_page, dashboard_page
-from tickets.views import my_tickets_page
+from tickets.views import my_tickets_page , raise_ticket_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -27,4 +27,5 @@ urlpatterns = [
     path('api/auth/', include('accounts.urls')),
     path('api/tickets/', include('tickets.urls')),
     path('my-tickets/', my_tickets_page, name='my-tickets'),
+    path('raise-ticket/', raise_ticket_page, name='raise-ticket'),
 ]

@@ -1,0 +1,112 @@
+{% extends "base.html" %}
+
+{% block title %}Raise Ticket — Fix-Flow{% endblock %}
+
+{% block content %}
+  <h1>Raise a Ticket</h1>
+  <form id="ticket-form">
+    {% csrf_token %}
+    <label>
+      Title
+      <input type="text" name="title" maxlength="200" required>
+    </label>
+    <br>
+    <label>
+      Description
+      <textarea name="description" rows="4" required></textarea>
+    </label>
+    <br>
+    <label>
+      Category
+      <select name="category" required>
+        {% for c in categories %}
+          <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    <br>
+    <label>
+      Priority
+      <select name="priority">
+        <option value="low">Low</option>
+        <option value="medium" selected>Medium</option>
+        <option value="high">High</option>
+      </select>
+    </label>
+    <br>
+    <label>
+      Photo (optional, max 5 MB)
+      <input type="file" name="photo" accept="image/*">
+    </label>
+    <br>
+    <img id="preview" alt="Preview" style="max-width: 200px; display: none;">
+    <br>
+    <button type="submit">Submit</button>
+  </form>
+  <p id="ticket-msg"></p>
+
+  <script>
+    const form = document.getElementById("ticket-form");
+    const msg = document.getElementById("ticket-msg");
+    const preview = document.getElementById("preview");
+    const field = (name) => form.elements.namedItem(name);
+    const MAX_BYTES = 5 * 1024 * 1024;
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    function formatErrors(data) {
+      if (data.detail) return data.detail;
+      return Object.entries(data)
+        .map(([key, val]) => `${key}: ${[].concat(val).join(" ")}`)
+        .join(" | ");
+    }
+
+    field("photo").addEventListener("change", () => {
+      const file = field("photo").files[0];
+      if (!file) {
+        preview.style.display = "none";
+        return;
+      }
+      preview.src = URL.createObjectURL(file);
+      preview.style.display = "block";
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const file = field("photo").files[0];
+      if (file && file.size > MAX_BYTES) {
+        msg.textContent = "Photo 5 MB se bada hai.";
+        return;
+      }
+
+      const fd = new FormData();
+      fd.append("title", field("title").value);
+      fd.append("description", field("description").value);
+      fd.append("category", field("category").value);
+      fd.append("priority", field("priority").value);
+      if (file) fd.append("photo", file);
+
+      msg.textContent = "Submitting...";
+
+      const res = await fetch("/api/tickets/", {
+        method: "POST",
+        headers: { "X-CSRFToken": getCookie("csrftoken") },
+        credentials: "same-origin",
+        body: fd,
+      });
+      const data = await res.json();
+
+      if (res.status === 201) {
+        msg.textContent = `Ticket ${data.ticket_no} ban gaya!`;
+        setTimeout(() => (window.location.href = "/my-tickets/"), 1200);
+        return;
+      }
+      msg.textContent = formatErrors(data);
+    });
+  </script>
+{% endblock %}

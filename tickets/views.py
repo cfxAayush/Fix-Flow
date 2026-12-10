@@ -3,7 +3,7 @@ from rest_framework import generics
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Ticket
+from .models import Ticket , Category
 from .serializers import TicketSerializer
 
 from django.contrib.auth.decorators import login_required
@@ -50,3 +50,8 @@ class TicketDetailAPIView(generics.RetrieveAPIView):
 @login_required(login_url="/login/")
 def my_tickets_page(request):
     return render(request, "tickets/my_tickets.html")
+
+@login_required(login_url="/login/")
+def raise_ticket_page(request):
+    categories = Category.objects.filter(is_active=True).order_by("name")
+    return render(request,"tickets/raise_ticket.html",{"categories":categories})
