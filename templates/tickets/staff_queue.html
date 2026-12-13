@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+
+{% block title %}Staff Work Queue — Fix-Flow{% endblock %}
+
+{% block content %}
+  <h1>Staff Work Queue</h1>
+  <p id="queue-msg">Loading...</p>
+  <ul id="queue-list"></ul>
+
+  <script>
+    const PRIORITY_ORDER = { high: 1, medium: 2, low: 3 };
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    async function assignToMe(ticketId) {
+      const res = await fetch(`/api/tickets/${ticketId}/assign/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({}),
+      });
+
+      if (!res.ok) {
+        alert("Assign failed!");
+        return;
+      }
+      loadQueue(); // list refresh
+    }
+
+    async function loadQueue() {
+      const msg = document.getElementById("queue-msg");
+      const list = document.getElementById("queue-list");
+      list.innerHTML = "";
+
+      const res = await fetch("/api/tickets/", { credentials: "same-origin" });
+      if (!res.ok) {
+        msg.textContent = "Queue load nahi ho paayi.";
+        return;
+      }
+
+      const tickets = await res.json();
+      if (tickets.length === 0) {
+        msg.textContent = "Koi ticket nahi hai.";
+        return;
+      }
+
+      // High priority pehle sort karo
+      tickets.sort((a, b) => (PRIORITY_ORDER[a.priority] || 9) - (PRIORITY_ORDER[b.priority] || 9));
+
+      msg.textContent = "";
+      tickets.forEach((t) => {
+        const li = document.createElement("li");
+        li.textContent = `${t.ticket_no} — ${t.title} [${t.priority}] [${t.status}] `;
+
+        if (t.status === "open") {
+          const btn = document.createElement("button");
+          btn.textContent = "Assign to me";
+          btn.onclick = () => assignToMe(t.id);
+          li.appendChild(btn);
+        }
+        const link = document.createElement("a");
+        link.href = `/staff/ticket/${t.id}/`;
+        link.textContent = " Open";
+        li.appendChild(link);
+
+        list.appendChild(li);
+      });
+    }
+
+    loadQueue();
+  </script>
+{% endblock %}

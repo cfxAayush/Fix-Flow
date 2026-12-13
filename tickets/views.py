@@ -1,13 +1,19 @@
 from django.db.models import Q
-from rest_framework import generics
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
 from .models import Ticket , Category
 from .serializers import TicketSerializer
 
+from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
-from django.shortcuts import render
+from django.shortcuts import get_object_or_404, redirect, render
+from django.utils import timezone
+from rest_framework import generics, status
+from rest_framework.response import Response
+from rest_framework.views import APIView
+
+from accounts.permissions import IsStaffOrAdmin
 
 
 def visible_tickets_for(user):
@@ -47,6 +53,72 @@ class TicketDetailAPIView(generics.RetrieveAPIView):
     def get_queryset(self):
         return visible_tickets_for(self.request.user)
 
+User = get_user_model()
+
+
+class TicketAssignAPIView(APIView):
+    permission_classes = [IsStaffOrAdmin]
+
+    def post(self, request, pk):
+        ticket = get_object_or_404(visible_tickets_for(request.user), pk=pk)
+
+        assigned_to_id = request.data.get("assigned_to")
+        if assigned_to_id is None:
+            assignee = request.user  # staff khud ko assign kar le
+        else:
+            assignee = get_object_or_404(
+                User, pk=assigned_to_id, role__in=("staff", "admin")
+            )
+
+        ticket.assigned_to = assignee
+        if ticket.status == Ticket.Status.OPEN:
+            ticket.status = Ticket.Status.ASSIGNED
+        ticket.save(update_fields=["assigned_to", "status", "updated_at"])
+
+        return Response(TicketSerializer(ticket).data, status=status.HTTP_200_OK)
+
+
+# Ek status se kis status me ja sakte hain. Jis status ki key nahi hai (jaise RESOLVED), uske aage koi step nahi.
+ALLOWED_TRANSITIONS = {
+    Ticket.Status.ASSIGNED: [Ticket.Status.IN_PROGRESS],
+    Ticket.Status.IN_PROGRESS: [Ticket.Status.RESOLVED],
+}
+
+
+class TicketStatusAPIView(APIView):
+    permission_classes = [IsStaffOrAdmin]
+
+    def post(self, request, pk):
+        ticket = get_object_or_404(visible_tickets_for(request.user), pk=pk)
+
+        # Staff sirf apne assigned ticket ka status badal sakta hai. Admin sab ka badal sakta hai.
+        if request.user.role == "staff" and ticket.assigned_to != request.user:
+            raise PermissionDenied("This ticket is not assigned to you.")
+
+        new_status = request.data.get("status")
+        allowed = ALLOWED_TRANSITIONS.get(ticket.status, [])
+        if new_status not in allowed:
+            return Response(
+                {"error": f"This {ticket.status} Can't be changed to {new_status} !!"},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if new_status == Ticket.Status.RESOLVED:
+            note = (request.data.get("resolution_note") or "").strip()
+            if not note:
+                return Response(
+                    {"error": "Resolve karne ke liye resolution note zaroori hai."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
+            ticket.resolution_note = note 
+            ticket.resolved_at = timezone.now()
+
+        ticket.status = new_status
+        ticket.save(update_fields=["status", "resolution_note", "resolved_at", "updated_at"])
+
+        return Response(TicketSerializer(ticket).data, status=status.HTTP_200_OK)
+
+
 @login_required(login_url="/login/")
 def my_tickets_page(request):
     return render(request, "tickets/my_tickets.html")
@@ -55,3 +127,15 @@ def my_tickets_page(request):
 def raise_ticket_page(request):
     categories = Category.objects.filter(is_active=True).order_by("name")
     return render(request,"tickets/raise_ticket.html",{"categories":categories})
+
+@login_required(login_url="/login/")
+def staff_queue_page(request):
+    if request.user.role not in ("staff", "admin"):
+        return redirect("/dashboard/")
+    return render(request, "tickets/staff_queue.html")
+
+@login_required(login_url="/login/")
+def staff_ticket_detail_page(request, pk):
+    if request.user.role not in ("staff", "admin"):
+        return redirect("/dashboard/")
+    return render(request, "tickets/staff_ticket_detail.html", {"ticket_id": pk})
