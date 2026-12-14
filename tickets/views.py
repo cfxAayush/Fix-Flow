@@ -2,8 +2,8 @@ from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Ticket , Category
-from .serializers import TicketSerializer
+from .models import Ticket , Category, TicketRating
+from .serializers import TicketSerializer, TicketRatingSerializer
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -13,7 +13,7 @@ from rest_framework import generics, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 
-from accounts.permissions import IsStaffOrAdmin
+from accounts.permissions import IsStaffOrAdmin , IsResident
 
 
 def visible_tickets_for(user):
@@ -118,6 +118,31 @@ class TicketStatusAPIView(APIView):
 
         return Response(TicketSerializer(ticket).data, status=status.HTTP_200_OK)
 
+class TicketRateAPIView(APIView):
+    permission_classes = [IsResident]
+
+    def post(self, request, pk):
+        ticket = get_object_or_404(visible_tickets_for(request.user), pk=pk)
+
+        if ticket.status != Ticket.Status.RESOLVED:
+            return Response(
+                {"error": "Only resolved tickets can be rated."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        if hasattr(ticket, "rating"):
+            return Response(
+                {"error": "This ticket has already been rated."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+
+        serializer = TicketRatingSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        serializer.save(ticket=ticket, rated_by=request.user)
+
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
+
 
 @login_required(login_url="/login/")
 def my_tickets_page(request):
@@ -139,3 +164,9 @@ def staff_ticket_detail_page(request, pk):
     if request.user.role not in ("staff", "admin"):
         return redirect("/dashboard/")
     return render(request, "tickets/staff_ticket_detail.html", {"ticket_id": pk})
+
+@login_required(login_url="/login/")
+def resident_ticket_detail_page(request, pk):
+    if request.user.role != "resident":
+        return redirect("/dashboard/")
+    return render(request, "tickets/resident_ticket_detail.html", {"ticket_id": pk})

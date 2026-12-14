@@ -17,7 +17,7 @@ Including another URLconf
 from django.contrib import admin
 from django.urls import path, include
 from accounts.views import login_page, dashboard_page
-from tickets.views import my_tickets_page , raise_ticket_page , staff_queue_page, staff_ticket_detail_page
+from tickets.views import my_tickets_page , raise_ticket_page ,staff_queue_page, staff_ticket_detail_page, resident_ticket_detail_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -29,4 +29,5 @@ urlpatterns = [
     path('raise-ticket/', raise_ticket_page, name='raise-ticket'),
     path('staff/queue/', staff_queue_page, name='staff-queue'),
     path('staff/ticket/<int:pk>/', staff_ticket_detail_page, name='staff-ticket-detail'),
+    path('my-tickets/<int:pk>/', resident_ticket_detail_page, name='resident-ticket-detail'),
 ]

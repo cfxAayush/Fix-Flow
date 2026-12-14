@@ -30,6 +30,10 @@
         const strong = document.createElement("strong");
         strong.textContent = t.ticket_no;
         li.append(strong, ` — ${t.title} [${t.status}]`);
+        const link = document.createElement("a");
+        link.href = `/my-tickets/${t.id}/`;
+        link.textContent = " Open";
+        li.appendChild(link);
         list.appendChild(li);
       });
     }

@@ -1,5 +1,5 @@
 from rest_framework import serializers
-from .models import Ticket , Category
+from .models import Ticket , Category , TicketRating
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -9,6 +9,8 @@ class CategorySerializer(serializers.ModelSerializer):
 
 class TicketSerializer(serializers.ModelSerializer):
     category_name = serializers.CharField(source="category.name",read_only=True)
+    rating_score = serializers.SerializerMethodField()
+    rating_comment = serializers.SerializerMethodField()
 
     class Meta:
         model = Ticket
@@ -18,6 +20,7 @@ class TicketSerializer(serializers.ModelSerializer):
             "created_by", "assigned_to",
             "block", "flat_number", "resolution_note",
             "created_at", "updated_at", "resolved_at",
+            "rating_score", "rating_comment",
         )
 
         read_only_fields = (            
@@ -25,9 +28,32 @@ class TicketSerializer(serializers.ModelSerializer):
             "created_by", "assigned_to",
             "block", "flat_number", "resolution_note",
             "created_at", "updated_at", "resolved_at",
+            "rating_score", "rating_comment",
         )
+
+    def get_rating_score(self, obj):
+        if hasattr(obj, "rating"):
+            return obj.rating.score
+        return None
+
+    def get_rating_comment(self, obj):
+        if hasattr(obj, "rating"):
+            return obj.rating.comment
+        return None
 
     def validate_category(self, value):
         if not value.is_active:
             raise serializers.ValidationError("This category is not active.")
+        return value
+
+
+class TicketRatingSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = TicketRating
+        fields = ("id", "ticket", "rated_by", "score", "comment", "created_at")
+        read_only_fields = ("id","ticket", "rated_by", "created_at")
+
+    def validate_score(self, value):
+        if value < 1 or value > 5:
+            raise serializers.ValidationError("Score must be between 1 and 5.")
         return value

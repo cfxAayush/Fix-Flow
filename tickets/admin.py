@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Ticket
+from .models import Category, Ticket, TicketRating
 
 
 @admin.register(Category)
@@ -18,3 +18,10 @@ class TicketAdmin(admin.ModelAdmin):
     list_filter = ("status", "priority", "category")
     search_fields = ("ticket_no", "title", "flat_number")
     readonly_fields = ("ticket_no", "created_at", "updated_at")
+
+@admin.register(TicketRating)
+class TicketRatingAdmin(admin.ModelAdmin):
+    list_display = ("ticket", "rated_by", "score", "created_at")
+    list_filter = ("score",)
+    search_fields = ("ticket__ticket_no", "rated_by__username", "comment")
+    readonly_fields = ("created_at",)

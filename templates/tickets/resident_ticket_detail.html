@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+
+{% block title %}Ticket Detail — Fix-Flow{% endblock %}
+
+{% block content %}
+  <p><a href="/my-tickets/">← My Tickets</a></p>
+
+  <h1 id="ticket-heading">Loading...</h1>
+  <p id="detail-msg"></p>
+
+  <div id="ticket-box" hidden>
+    <p><strong>Status:</strong> <span id="ticket-status"></span></p>
+    <p><strong>Priority:</strong> <span id="ticket-priority"></span></p>
+    <p><strong>Category:</strong> <span id="ticket-category"></span></p>
+    <p><strong>Description:</strong></p>
+    <p id="ticket-desc"></p>
+    <p><strong>Resolution note:</strong> <span id="ticket-note"></span></p>
+  </div>
+
+  <div id="rating-box"></div>
+
+  <script>
+    const TICKET_ID = {{ ticket_id }};
+
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    function showMsg(text, isError) {
+      const el = document.getElementById("detail-msg");
+      el.textContent = text;
+      el.style.color = isError ? "red" : "green";
+    }
+
+    function showTicket(t) {
+      document.getElementById("ticket-heading").textContent = `${t.ticket_no} — ${t.title}`;
+      document.getElementById("ticket-status").textContent = t.status;
+      document.getElementById("ticket-priority").textContent = t.priority;
+      document.getElementById("ticket-category").textContent = t.category_name;
+      document.getElementById("ticket-desc").textContent = t.description;
+      document.getElementById("ticket-note").textContent = t.resolution_note || "—";
+      document.getElementById("ticket-box").hidden = false;
+      showRating(t);
+    }
+
+    function showRating(t) {
+      const box = document.getElementById("rating-box");
+      box.replaceChildren();
+
+      if (t.status !== "resolved") {
+        const p = document.createElement("p");
+        p.textContent = "Rating tab milegi jab ticket resolve ho jayega.";
+        box.appendChild(p);
+        return;
+      }
+
+      if (t.rating_score) {
+        const p = document.createElement("p");
+        p.textContent = `Aapki rating: ${t.rating_score}/5`;
+        box.appendChild(p);
+
+        if (t.rating_comment) {
+          const c = document.createElement("p");
+          c.textContent = t.rating_comment;
+          box.appendChild(c);
+        }
+        return;
+      }
+
+      const score = document.createElement("select");
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const opt = document.createElement("option");
+        opt.value = n;
+        opt.textContent = n;
+        score.appendChild(opt);
+      });
+
+      const comment = document.createElement("textarea");
+      comment.placeholder = "Comment (optional)";
+      comment.rows = 3;
+
+      const btn = document.createElement("button");
+      btn.textContent = "Submit rating";
+      btn.onclick = () => submitRating(score.value, comment.value);
+
+      box.append(score, comment, btn);
+    }
+
+    async function loadTicket() {
+      const res = await fetch(`/api/tickets/${TICKET_ID}/`, { credentials: "same-origin" });
+      if (!res.ok) {
+        document.getElementById("ticket-heading").textContent = "Ticket nahi mila";
+        showMsg("Ye ticket aapka nahi hai, ya exist nahi karta.", true);
+        return;
+      }
+      showTicket(await res.json());
+    }
+
+    async function submitRating(score, comment) {
+      const res = await fetch(`/api/tickets/${TICKET_ID}/rate/`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "X-CSRFToken": getCookie("csrftoken"),
+        },
+        credentials: "same-origin",
+        body: JSON.stringify({
+          score: Number(score),
+          comment: comment,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        showMsg(data.error || data.detail || data.score || "Rating save nahi hui.", true);
+        return;
+      }
+      showMsg("Rating save ho gayi.", false);
+      loadTicket();
+    }
+
+    loadTicket();
+  </script>
+{% endblock %}
