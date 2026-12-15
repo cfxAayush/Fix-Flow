@@ -19,6 +19,7 @@ from django.urls import path, include
 from accounts.views import login_page, dashboard_page
 from tickets.views import my_tickets_page , raise_ticket_page ,staff_queue_page, staff_ticket_detail_page, resident_ticket_detail_page
 from reports.views import report_page
+from accounts.views import login_page, dashboard_page, register_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -33,4 +34,5 @@ urlpatterns = [
     path('my-tickets/<int:pk>/', resident_ticket_detail_page, name='resident-ticket-detail'),
     path('api/reports/', include('reports.urls')),
     path("reports/", report_page, name = "reports-page"),
+    path("register/", register_page, name="register-page"),
 ]

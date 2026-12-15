@@ -6,13 +6,13 @@
   <h1>Society Report</h1>
   <p id="report-msg">Loading...</p>
 
-  <div id="report-box" hidden>
-    <p>Total tickets: <strong id="total"></strong></p>
-    <p>Open: <strong id="open"></strong></p>
-    <p>Assigned: <strong id="assigned"></strong></p>
-    <p>In progress: <strong id="in_progress"></strong></p>
-    <p>Resolved: <strong id="resolved"></strong></p>
-    <p>Average rating: <strong id="avg_rating"></strong></p>
+  <div id="report-box" class="report-grid" hidden>
+    <div class="stat"><span>Total tickets</span><strong id="total"></strong></div>
+    <div class="stat"><span>Open</span><strong id="open"></strong></div>
+    <div class="stat"><span>Assigned</span><strong id="assigned"></strong></div>
+    <div class="stat"><span>In progress</span><strong id="in_progress"></strong></div>
+    <div class="stat"><span>Resolved</span><strong id="resolved"></strong></div>
+    <div class="stat"><span>Average rating</span><strong id="avg_rating"></strong></div>
   </div>
 
   <script>
@@ -21,7 +21,7 @@
       const res = await fetch("/api/reports/summary/", { credentials: "same-origin" });
 
       if (!res.ok) {
-        msg.textContent = "Report load nahi ho paayi.";
+        msg.textContent = "could not load report";
         return;
       }
 

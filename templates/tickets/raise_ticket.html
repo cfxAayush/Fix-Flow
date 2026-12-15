@@ -4,18 +4,16 @@
 
 {% block content %}
   <h1>Raise a Ticket</h1>
-  <form id="ticket-form">
+  <form id="ticket-form" class="stack-form">
     {% csrf_token %}
     <label>
       Title
       <input type="text" name="title" maxlength="200" required>
     </label>
-    <br>
     <label>
       Description
       <textarea name="description" rows="4" required></textarea>
     </label>
-    <br>
     <label>
       Category
       <select name="category" required>
@@ -24,7 +22,6 @@
         {% endfor %}
       </select>
     </label>
-    <br>
     <label>
       Priority
       <select name="priority">
@@ -33,14 +30,11 @@
         <option value="high">High</option>
       </select>
     </label>
-    <br>
     <label>
       Photo (optional, max 5 MB)
       <input type="file" name="photo" accept="image/*">
     </label>
-    <br>
-    <img id="preview" alt="Preview" style="max-width: 200px; display: none;">
-    <br>
+    <img id="preview" alt="Preview" hidden>
     <button type="submit">Submit</button>
   </form>
   <p id="ticket-msg"></p>
@@ -68,11 +62,11 @@
     field("photo").addEventListener("change", () => {
       const file = field("photo").files[0];
       if (!file) {
-        preview.style.display = "none";
-        return;
-      }
-      preview.src = URL.createObjectURL(file);
-      preview.style.display = "block";
+      preview.hidden = true;
+      return;
+    }
+    preview.src = URL.createObjectURL(file);
+    preview.hidden = false;
     });
 
     form.addEventListener("submit", async (e) => {

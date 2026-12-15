@@ -57,7 +57,20 @@
       msg.textContent = "";
       tickets.forEach((t) => {
         const li = document.createElement("li");
-        li.textContent = `${t.ticket_no} — ${t.title} [${t.priority}] [${t.status}] `;
+        li.className = "ticket-card";
+
+        const info = document.createElement("div");
+        const strong = document.createElement("strong");
+        strong.textContent = t.ticket_no;
+        const title = document.createElement("span");
+        title.textContent = ` ${t.title}`;
+        info.append(strong, title);
+
+        const meta = document.createElement("span");
+        meta.className = "ticket-meta";
+        meta.textContent = `${t.priority} · ${t.status}`;
+
+        li.append(info, meta);
 
         if (t.status === "open") {
           const btn = document.createElement("button");
@@ -65,9 +78,11 @@
           btn.onclick = () => assignToMe(t.id);
           li.appendChild(btn);
         }
+
         const link = document.createElement("a");
+        link.className = "small-btn";
         link.href = `/staff/ticket/${t.id}/`;
-        link.textContent = " Open";
+        link.textContent = "Open";
         li.appendChild(link);
 
         list.appendChild(li);

@@ -27,13 +27,25 @@
       msg.textContent = "";
       tickets.forEach((t) => {
         const li = document.createElement("li");
+        li.className = "ticket-card";
+
+        const info = document.createElement("div");
         const strong = document.createElement("strong");
         strong.textContent = t.ticket_no;
-        li.append(strong, ` — ${t.title} [${t.status}]`);
+        const title = document.createElement("span");
+        title.textContent = ` ${t.title}`;
+        info.append(strong, title);
+
+        const meta = document.createElement("span");
+        meta.className = "ticket-meta";
+        meta.textContent = t.status;
+
         const link = document.createElement("a");
+        link.className = "small-btn";
         link.href = `/my-tickets/${t.id}/`;
-        link.textContent = " Open";
-        li.appendChild(link);
+        link.textContent = "Open";
+
+        li.append(info, meta, link);
         list.appendChild(li);
       });
     }

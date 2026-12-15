@@ -46,6 +46,10 @@ class TicketSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("This category is not active.")
         return value
 
+    def validate_photo(self, value):
+        if value and value.size > 1024 * 1024 * 5:
+            raise serializers.ValidationError("Image size must be less than 5MB.")
+        return value
 
 class TicketRatingSerializer(serializers.ModelSerializer):
     class Meta:

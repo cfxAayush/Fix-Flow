@@ -7,11 +7,15 @@
   <p>Welcome, {{ user.username }}</p>
   <p>Role: {{ user.role }}</p>
 
-  {% if user.role == "resident" %}
-    <p>Resident area (tickets baad me)</p>
-  {% elif user.role == "staff" %}
-    <p>Staff queue (baad me)</p>
-  {% elif user.role == "admin" %}
-    <p>Admin reports (baad me)</p>
-  {% endif %}
+  <div class="dash-links">
+    {% if user.role == "resident" %}
+      <a href="/my-tickets/">My Tickets</a>
+      <a href="/raise-ticket/">Raise Ticket</a>
+    {% elif user.role == "staff" %}
+      <a href="/staff/queue/">Staff Queue</a>
+    {% elif user.role == "admin" %}
+      <a href="/staff/queue/">Staff Queue</a>
+      <a href="/reports/">Reports</a>
+    {% endif %}
+  </div>
 {% endblock %}
