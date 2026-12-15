@@ -15,6 +15,10 @@
     <p><strong>Flat:</strong> <span id="ticket-flat"></span></p>
     <p><strong>Description:</strong></p>
     <p id="ticket-desc"></p>
+    <div id="ticket-photo-wrap" hidden>
+      <p><strong>Photo:</strong></p>
+      <img id="ticket-photo" alt="Ticket photo">
+    </div>
     <p><strong>Resolution note:</strong> <span id="ticket-note"></span></p>
   </div>
 
@@ -43,6 +47,17 @@
       document.getElementById("ticket-flat").textContent = `${t.block}-${t.flat_number}`;
       document.getElementById("ticket-desc").textContent = t.description;
       document.getElementById("ticket-note").textContent = t.resolution_note || "—";
+
+      const photoWrap = document.getElementById("ticket-photo-wrap");
+      const photoImg = document.getElementById("ticket-photo");
+      if (t.photo) {
+        photoImg.src = t.photo;
+        photoWrap.hidden = false;
+      } else {
+        photoImg.removeAttribute("src");
+        photoWrap.hidden = true;
+      }
+
       document.getElementById("ticket-box").hidden = false;
       showActions(t);
     }
@@ -77,8 +92,8 @@
     async function loadTicket() {
       const res = await fetch(`/api/tickets/${TICKET_ID}/`, { credentials: "same-origin" });
       if (!res.ok) {
-        document.getElementById("ticket-heading").textContent = "Ticket nahi mila";
-        showMsg("Ye ticket aapko dikhta nahi ya exist nahi karta.", true);
+        document.getElementById("ticket-heading").textContent = "could not load ticket";
+        showMsg("this is not your ticket, or it does not exist.", true);
         return;
       }
       showTicket(await res.json());
@@ -97,10 +112,10 @@
 
       const data = await res.json();
       if (!res.ok) {
-        showMsg(data.error || data.detail || "Kuch galat ho gaya.", true);
+        showMsg(data.error || data.detail || "Something went wrong.", true);
         return;
       }
-      showMsg("Status update ho gaya.", false);
+      showMsg("Status updated successfully.", false);
       showTicket(data);
     }
 

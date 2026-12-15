@@ -4,27 +4,75 @@
 
 {% block content %}
   <h1>My Tickets</h1>
+
+  <form id="ticket-filters" class="filter-bar">
+    <label>
+      Search
+      <input type="search" name="q" placeholder="Ticket no / title" autocomplete="off">
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        <option value="open">Open</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </label>
+    <label>
+      Priority
+      <select name="priority">
+        <option value="">All</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </label>
+    <label class="filter-check">
+      <input type="checkbox" name="hide_demo" checked>
+      Hide demo tickets
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
   <p id="status-msg">Loading...</p>
   <ul id="ticket-list"></ul>
 
   <script>
+    function buildQuery() {
+      const form = document.getElementById("ticket-filters");
+      const params = new URLSearchParams();
+      const q = form.q.value.trim();
+      const status = form.status.value;
+      const priority = form.priority.value;
+      if (q) params.set("q", q);
+      if (status) params.set("status", status);
+      if (priority) params.set("priority", priority);
+      if (form.hide_demo.checked) params.set("hide_demo", "1");
+      const qs = params.toString();
+      return qs ? `/api/tickets/?${qs}` : "/api/tickets/";
+    }
+
     async function loadTickets() {
       const msg = document.getElementById("status-msg");
       const list = document.getElementById("ticket-list");
+      list.innerHTML = "";
+      msg.textContent = "Loading...";
 
-      const res = await fetch("/api/tickets/", { credentials: "same-origin" });
+      const res = await fetch(buildQuery(), { credentials: "same-origin" });
       if (!res.ok) {
-        msg.textContent = "Tickets load nahi ho paaye.";
+        msg.textContent = "Could not load tickets.";
         return;
       }
 
       const tickets = await res.json();
       if (tickets.length === 0) {
-        msg.textContent = "Abhi koi ticket nahi hai.";
+        msg.textContent = "No tickets match these filters.";
         return;
       }
 
-      msg.textContent = "";
+      msg.textContent = `${tickets.length} ticket(s)`;
       tickets.forEach((t) => {
         const li = document.createElement("li");
         li.className = "ticket-card";
@@ -38,7 +86,10 @@
 
         const meta = document.createElement("span");
         meta.className = "ticket-meta";
-        meta.textContent = t.status;
+        const badge = document.createElement("span");
+        badge.className = `badge badge-${t.status}`;
+        badge.textContent = t.status;
+        meta.appendChild(badge);
 
         const link = document.createElement("a");
         link.className = "small-btn";
@@ -49,6 +100,11 @@
         list.appendChild(li);
       });
     }
+
+    document.getElementById("ticket-filters").addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadTickets();
+    });
 
     loadTickets();
   </script>

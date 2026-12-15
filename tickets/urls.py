@@ -1,5 +1,11 @@
 from django.urls import path
-from .views import TicketListCreateAPIView, TicketDetailAPIView, TicketAssignAPIView, TicketStatusAPIView, TicketRateAPIView
+from .views import (
+    TicketListCreateAPIView,
+    TicketDetailAPIView,
+    TicketAssignAPIView,
+    TicketStatusAPIView,
+    TicketRateAPIView,
+)
 
 
 urlpatterns = [

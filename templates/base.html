@@ -5,34 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Fix-Flow{% endblock %}</title>
   {% load static %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=4">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
 </head>
-<body>
-  <header class="topbar">
-    <strong>Fix-Flow</strong>
-    <nav>
-      {% if user.is_authenticated %}
-        <a href="/dashboard/">Dashboard</a>
+<body class="{% block body_class %}{% endblock %}">
+  <header class="navbar navbar-app">
 
-        {% if user.role == "resident" %}
-          <a href="/my-tickets/">My Tickets</a>
-          <a href="/raise-ticket/">Raise Ticket</a>
-        {% endif %}
+    <a class="navbar-brand" href="{% if user.is_authenticated %}/dashboard/{% else %}/login/{% endif %}">
 
-        {% if user.role == "staff" or user.role == "admin" %}
-          <a href="/staff/queue/">Staff Queue</a>
-        {% endif %}
+      <span class="brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+          <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span>Fix-Flow</span>
+    </a>
 
-        {% if user.role == "admin" %}
-          <a href="/reports/">Reports</a>
-        {% endif %}
+    {% if user.is_authenticated %}
+      <button type="button" class="nav-toggle" id="nav-toggle" aria-label="Open menu" aria-expanded="false">
+        <span></span><span></span><span></span>
+      </button>
 
-        <span>{{ user.username }}</span>
-        <button type="button" id="logout-btn">Logout</button>
-      {% else %}
-        <a href="/login/">Login</a>
-      {% endif %}
-    </nav>
+      <div class="navbar-right" id="navbar-right">
+        <nav class="nav-links" aria-label="Main">
+          <a href="/dashboard/" class="{% if request.path == '/dashboard/' %}is-active{% endif %}">Dashboard</a>
+          <a href="/notices/" class="{% if request.path == '/notices/' %}is-active{% endif %}">Notices</a>
+
+          {% if user.role == "resident" %}
+            <a href="/my-tickets/" class="{% if '/my-tickets' in request.path %}is-active{% endif %}">My Tickets</a>
+            <a href="/raise-ticket/" class="{% if request.path == '/raise-ticket/' %}is-active{% endif %}">Raise Ticket</a>
+          {% endif %}
+
+          {% if user.role == "staff" or user.role == "admin" %}
+            <a href="/staff/queue/" class="{% if '/staff/' in request.path %}is-active{% endif %}">Queue</a>
+          {% endif %}
+
+          {% if user.role == "admin" %}
+            <a href="/reports/" class="{% if request.path == '/reports/' %}is-active{% endif %}">Reports</a>
+          {% endif %}
+        </nav>
+
+        <div class="profile-menu" id="profile-menu">
+          <button type="button" class="profile-trigger" id="profile-trigger" aria-expanded="false" aria-haspopup="true">
+            <span class="profile-avatar" aria-hidden="true">{{ user.username|make_list|first|upper }}</span>
+            <span class="profile-meta">
+              <span class="profile-name">{{ user.username }}</span>
+              <span class="profile-role">{{ user.role }}</span>
+            </span>
+            <span class="profile-caret" aria-hidden="true">▾</span>
+          </button>
+          <div class="profile-dropdown" id="profile-dropdown" hidden>
+            <div class="profile-dropdown-head">
+              <strong>{{ user.username }}</strong>
+              <span>{{ user.role }}</span>
+            </div>
+            <button type="button" class="profile-dropdown-item" id="logout-btn">Logout</button>
+          </div>
+        </div>
+      </div>
+    {% else %}
+      <nav class="nav-links nav-guest">
+        <a href="/login/" class="{% if request.path == '/login/' %}is-active{% endif %}">Login</a>
+        <a href="/register/" class="{% if request.path == '/register/' %}is-active{% endif %}">Register</a>
+      </nav>
+    {% endif %}
   </header>
 
   <main>
@@ -55,6 +90,44 @@
           credentials: "same-origin",
         });
         window.location.href = "/login/";
+      });
+    }
+
+    const profileMenu = document.getElementById("profile-menu");
+    const profileTrigger = document.getElementById("profile-trigger");
+    const profileDropdown = document.getElementById("profile-dropdown");
+
+    if (profileTrigger && profileDropdown) {
+      profileTrigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = profileDropdown.hasAttribute("hidden");
+        if (open) {
+          profileDropdown.removeAttribute("hidden");
+          profileMenu.classList.add("is-open");
+          profileTrigger.setAttribute("aria-expanded", "true");
+        } else {
+          profileDropdown.setAttribute("hidden", "");
+          profileMenu.classList.remove("is-open");
+          profileTrigger.setAttribute("aria-expanded", "false");
+        }
+      });
+
+      document.addEventListener("click", () => {
+        profileDropdown.setAttribute("hidden", "");
+        profileMenu.classList.remove("is-open");
+        profileTrigger.setAttribute("aria-expanded", "false");
+      });
+
+      profileDropdown.addEventListener("click", (e) => e.stopPropagation());
+    }
+
+    const navToggle = document.getElementById("nav-toggle");
+    const navbarRight = document.getElementById("navbar-right");
+    if (navToggle && navbarRight) {
+      navToggle.addEventListener("click", () => {
+        const open = navbarRight.classList.toggle("is-open");
+        navToggle.setAttribute("aria-expanded", open ? "true" : "false");
+        navToggle.classList.toggle("is-open", open);
       });
     }
   </script>

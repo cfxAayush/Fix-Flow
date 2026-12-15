@@ -4,6 +4,38 @@
 
 {% block content %}
   <h1>Staff Work Queue</h1>
+
+  <form id="queue-filters" class="filter-bar">
+    <label>
+      Search
+      <input type="search" name="q" placeholder="Ticket no / title" autocomplete="off">
+    </label>
+    <label>
+      Status
+      <select name="status">
+        <option value="">All</option>
+        <option value="open">Open</option>
+        <option value="assigned">Assigned</option>
+        <option value="in_progress">In progress</option>
+        <option value="resolved">Resolved</option>
+      </select>
+    </label>
+    <label>
+      Priority
+      <select name="priority">
+        <option value="">All</option>
+        <option value="high">High</option>
+        <option value="medium">Medium</option>
+        <option value="low">Low</option>
+      </select>
+    </label>
+    <label class="filter-check">
+      <input type="checkbox" name="hide_demo" checked>
+      Hide demo tickets
+    </label>
+    <button type="submit">Apply</button>
+  </form>
+
   <p id="queue-msg">Loading...</p>
   <ul id="queue-list"></ul>
 
@@ -14,6 +46,20 @@
       const value = `; ${document.cookie}`;
       const parts = value.split(`; ${name}=`);
       if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    function buildQuery() {
+      const form = document.getElementById("queue-filters");
+      const params = new URLSearchParams();
+      const q = form.q.value.trim();
+      const status = form.status.value;
+      const priority = form.priority.value;
+      if (q) params.set("q", q);
+      if (status) params.set("status", status);
+      if (priority) params.set("priority", priority);
+      if (form.hide_demo.checked) params.set("hide_demo", "1");
+      const qs = params.toString();
+      return qs ? `/api/tickets/?${qs}` : "/api/tickets/";
     }
 
     async function assignToMe(ticketId) {
@@ -31,30 +77,30 @@
         alert("Assign failed!");
         return;
       }
-      loadQueue(); // list refresh
+      loadQueue();
     }
 
     async function loadQueue() {
       const msg = document.getElementById("queue-msg");
       const list = document.getElementById("queue-list");
       list.innerHTML = "";
+      msg.textContent = "Loading...";
 
-      const res = await fetch("/api/tickets/", { credentials: "same-origin" });
+      const res = await fetch(buildQuery(), { credentials: "same-origin" });
       if (!res.ok) {
-        msg.textContent = "Queue load nahi ho paayi.";
+        msg.textContent = "Could not load queue.";
         return;
       }
 
       const tickets = await res.json();
       if (tickets.length === 0) {
-        msg.textContent = "Koi ticket nahi hai.";
+        msg.textContent = "No tickets match these filters.";
         return;
       }
 
-      // High priority pehle sort karo
       tickets.sort((a, b) => (PRIORITY_ORDER[a.priority] || 9) - (PRIORITY_ORDER[b.priority] || 9));
 
-      msg.textContent = "";
+      msg.textContent = `${tickets.length} ticket(s)`;
       tickets.forEach((t) => {
         const li = document.createElement("li");
         li.className = "ticket-card";
@@ -68,7 +114,13 @@
 
         const meta = document.createElement("span");
         meta.className = "ticket-meta";
-        meta.textContent = `${t.priority} · ${t.status}`;
+        meta.innerHTML = "";
+        const pri = document.createElement("span");
+        pri.textContent = t.priority;
+        const badge = document.createElement("span");
+        badge.className = `badge badge-${t.status}`;
+        badge.textContent = t.status;
+        meta.append(pri, document.createTextNode(" · "), badge);
 
         li.append(info, meta);
 
@@ -88,6 +140,11 @@
         list.appendChild(li);
       });
     }
+
+    document.getElementById("queue-filters").addEventListener("submit", (e) => {
+      e.preventDefault();
+      loadQueue();
+    });
 
     loadQueue();
   </script>

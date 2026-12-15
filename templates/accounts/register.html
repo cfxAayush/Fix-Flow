@@ -1,44 +1,48 @@
 {% extends "base.html" %}
 
 {% block title %}Register — Fix-Flow{% endblock %}
+{% block body_class %}auth-page{% endblock %}
 
 {% block content %}
-  <div class="login-wrap">
-    <div class="login-card">
-      <h1>Register</h1>
-      <p class="login-subtitle">Resident account banao</p>
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <div class="auth-header">
+        <span class="auth-badge">Society maintenance desk</span>
+        <h1>Register</h1>
+        <p>Create your resident account</p>
+      </div>
 
       <form id="register-form">
         {% csrf_token %}
-        <label>
-          Username
-          <input type="text" name="username" required>
-        </label>
-        <label>
-          Email
-          <input type="email" name="email">
-        </label>
-        <label>
-          Password
-          <input type="password" name="password" minlength="8" required>
-        </label>
-        <label>
-          Block
-          <input type="text" name="block" maxlength="10">
-        </label>
-        <label>
-          Flat number
-          <input type="text" name="flat_number" maxlength="10">
-        </label>
-        <label>
-          Phone
-          <input type="text" name="phone" maxlength="15">
-        </label>
-        <button type="submit">Register</button>
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input class="form-control" id="username" type="text" name="username" required>
+        </div>
+        <div class="form-group">
+          <label for="email">Email</label>
+          <input class="form-control" id="email" type="email" name="email">
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input class="form-control" id="password" type="password" name="password" minlength="8" required>
+        </div>
+        <div class="form-group">
+          <label for="block">Block</label>
+          <input class="form-control" id="block" type="text" name="block" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label for="flat_number">Flat number</label>
+          <input class="form-control" id="flat_number" type="text" name="flat_number" maxlength="10">
+        </div>
+        <div class="form-group">
+          <label for="phone">Phone</label>
+          <input class="form-control" id="phone" type="text" name="phone" maxlength="15">
+        </div>
+        <button class="btn-primary" type="submit">Register</button>
       </form>
 
       <p id="register-message"></p>
-      <p class="login-footer"><a href="/login/">Login</a></p>
+      <p class="auth-footer">Already have an account? <a href="/login/">Login</a></p>
     </div>
   </div>
 
@@ -86,7 +90,7 @@
         return;
       }
 
-      message.textContent = "Account ban gaya. Login karo.";
+      message.textContent = "Account created successfully. Please login to continue.";
       setTimeout(() => (window.location.href = "/login/"), 1000);
     });
   </script>

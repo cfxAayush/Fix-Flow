@@ -14,6 +14,10 @@
     <p><strong>Category:</strong> <span id="ticket-category"></span></p>
     <p><strong>Description:</strong></p>
     <p id="ticket-desc"></p>
+    <div id="ticket-photo-wrap" hidden>
+      <p><strong>Photo:</strong></p>
+      <img id="ticket-photo" alt="Ticket photo">
+    </div>
     <p><strong>Resolution note:</strong> <span id="ticket-note"></span></p>
   </div>
 
@@ -41,6 +45,17 @@
       document.getElementById("ticket-category").textContent = t.category_name;
       document.getElementById("ticket-desc").textContent = t.description;
       document.getElementById("ticket-note").textContent = t.resolution_note || "—";
+
+      const photoWrap = document.getElementById("ticket-photo-wrap");
+      const photoImg = document.getElementById("ticket-photo");
+      if (t.photo) {
+        photoImg.src = t.photo;
+        photoWrap.hidden = false;
+      } else {
+        photoImg.removeAttribute("src");
+        photoWrap.hidden = true;
+      }
+
       document.getElementById("ticket-box").hidden = false;
       showRating(t);
     }
@@ -51,14 +66,14 @@
 
       if (t.status !== "resolved") {
         const p = document.createElement("p");
-        p.textContent = "Rating tab milegi jab ticket resolve ho jayega.";
+        p.textContent = "You can rate the ticket after it is resolved.";
         box.appendChild(p);
         return;
       }
 
       if (t.rating_score) {
         const p = document.createElement("p");
-        p.textContent = `Aapki rating: ${t.rating_score}/5`;
+        p.textContent = `your rating: ${t.rating_score}/5`;
         box.appendChild(p);
 
         if (t.rating_comment) {
@@ -92,7 +107,7 @@
       const res = await fetch(`/api/tickets/${TICKET_ID}/`, { credentials: "same-origin" });
       if (!res.ok) {
         document.getElementById("ticket-heading").textContent = "Ticket nahi mila";
-        showMsg("Ye ticket aapka nahi hai, ya exist nahi karta.", true);
+        showMsg("This is not your ticket, or it does not exist.", true);
         return;
       }
       showTicket(await res.json());
@@ -114,10 +129,10 @@
 
       const data = await res.json();
       if (!res.ok) {
-        showMsg(data.error || data.detail || data.score || "Rating save nahi hui.", true);
+        showMsg(data.error || data.detail || data.score || "Rating could not be saved.", true);
         return;
       }
-      showMsg("Rating save ho gayi.", false);
+      showMsg("Rating saved successfully.", false);
       loadTicket();
     }
 

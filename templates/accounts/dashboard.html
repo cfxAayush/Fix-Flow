@@ -3,19 +3,69 @@
 {% block title %}Dashboard — Fix-Flow{% endblock %}
 
 {% block content %}
-  <h1>Dashboard</h1>
-  <p>Welcome, {{ user.username }}</p>
-  <p>Role: {{ user.role }}</p>
+  <div class="dashboard-page">
+    <h1>Dashboard</h1>
+    <p class="ticket-meta">{{ user.username }} · {{ user.role }}</p>
 
-  <div class="dash-links">
-    {% if user.role == "resident" %}
-      <a href="/my-tickets/">My Tickets</a>
-      <a href="/raise-ticket/">Raise Ticket</a>
-    {% elif user.role == "staff" %}
-      <a href="/staff/queue/">Staff Queue</a>
-    {% elif user.role == "admin" %}
-      <a href="/staff/queue/">Staff Queue</a>
-      <a href="/reports/">Reports</a>
+    <div class="stat-grid">
+      <div class="stat">
+        <span>Total</span>
+        <strong>{{ stats.total }}</strong>
+      </div>
+      <div class="stat">
+        <span>Open</span>
+        <strong>{{ stats.open }}</strong>
+      </div>
+      <div class="stat">
+        <span>In progress</span>
+        <strong>{{ stats.in_progress }}</strong>
+      </div>
+      <div class="stat">
+        <span>Resolved</span>
+        <strong>{{ stats.resolved }}</strong>
+      </div>
+    </div>
+
+    <h2 class="dash-section-title">Recent tickets</h2>
+    {% if recent_tickets %}
+    <div class="table-wrap">
+      <table class="dash-table">
+        <thead>
+          <tr>
+            <th>Ticket</th>
+            <th>Title</th>
+            <th>Status</th>
+            <th>Created</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for t in recent_tickets %}
+          <tr>
+            <td>{{ t.ticket_no }}</td>
+            <td>{{ t.title }}</td>
+            <td>{{ t.status }}</td>
+            <td>{{ t.created_at|date:"d M Y" }}</td>
+            <td><a class="back-link" href="{{ detail_prefix }}{{ t.id }}/">Open</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <p class="ticket-meta">No tickets yet.</p>
+    {% endif %}
+
+    {% if notices %}
+    <h2 class="dash-section-title">Notices</h2>
+    <ul class="dash-notice-simple">
+      {% for n in notices %}
+        <li>
+          <a class="back-link" href="/notices/">{{ n.title }}</a>
+          <span class="ticket-meta"> · {{ n.created_at|date:"d M Y" }}</span>
+        </li>
+      {% endfor %}
+    </ul>
     {% endif %}
   </div>
 {% endblock %}

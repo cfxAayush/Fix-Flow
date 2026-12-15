@@ -1,5 +1,6 @@
 from rest_framework import serializers
-from .models import Ticket , Category , TicketRating
+from .models import Ticket, Category, TicketRating, Announcement
+
 
 
 class CategorySerializer(serializers.ModelSerializer):
@@ -61,3 +62,20 @@ class TicketRatingSerializer(serializers.ModelSerializer):
         if value < 1 or value > 5:
             raise serializers.ValidationError("Score must be between 1 and 5.")
         return value
+
+
+class AnnouncementSerializer(serializers.ModelSerializer):
+    created_by_name = serializers.CharField(source="created_by.username", read_only=True)
+
+    class Meta:
+        model = Announcement
+        fields = (
+            "id",
+            "title",
+            "body",
+            "created_by",
+            "created_by_name",
+            "is_active",
+            "created_at",
+        )
+        read_only_fields = ("id", "created_by", "created_by_name", "created_at")

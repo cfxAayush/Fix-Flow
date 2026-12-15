@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+
+{% block title %}Notices & Announcements — Fix-Flow{% endblock %}
+
+{% block content %}
+  <h1>Notices & Announcements</h1>
+  <p class="page-subtitle">Society updates from staff and admin.</p>
+
+  {% if can_post %}
+  <section class="notice-compose">
+    <h2>Post announcement</h2>
+    <form id="notice-form" class="stack-form">
+      {% csrf_token %}
+      <label>
+        Title
+        <input type="text" name="title" maxlength="200" required>
+      </label>
+      <label>
+        Message
+        <textarea name="body" rows="4" required></textarea>
+      </label>
+      <button type="submit">Publish</button>
+    </form>
+    <p id="notice-msg"></p>
+  </section>
+  {% endif %}
+
+  <section>
+    <h2>Latest</h2>
+    <p id="list-msg">Loading...</p>
+    <ul id="notice-list"></ul>
+  </section>
+
+  <script>
+    function getCookie(name) {
+      const value = `; ${document.cookie}`;
+      const parts = value.split(`; ${name}=`);
+      if (parts.length === 2) return parts.pop().split(";").shift();
+    }
+
+    function formatDate(iso) {
+      try {
+        return new Date(iso).toLocaleString();
+      } catch {
+        return iso;
+      }
+    }
+
+    async function loadNotices() {
+      const msg = document.getElementById("list-msg");
+      const list = document.getElementById("notice-list");
+      list.innerHTML = "";
+
+      const res = await fetch("/api/announcements/", { credentials: "same-origin" });
+      if (!res.ok) {
+        msg.textContent = "Notices load nahi ho paaye.";
+        return;
+      }
+
+      const items = await res.json();
+      if (!items.length) {
+        msg.textContent = "Abhi koi announcement nahi hai.";
+        return;
+      }
+
+      msg.textContent = "";
+      items.forEach((item) => {
+        const li = document.createElement("li");
+        li.className = "notice-card";
+
+        const title = document.createElement("h3");
+        title.textContent = item.title;
+
+        const meta = document.createElement("p");
+        meta.className = "ticket-meta";
+        meta.textContent = `By ${item.created_by_name} · ${formatDate(item.created_at)}`;
+
+        const body = document.createElement("p");
+        body.textContent = item.body;
+
+        li.append(title, meta, body);
+        list.appendChild(li);
+      });
+    }
+
+    const form = document.getElementById("notice-form");
+    if (form) {
+      const noticeMsg = document.getElementById("notice-msg");
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        noticeMsg.textContent = "Publishing...";
+        noticeMsg.style.color = "";
+
+        const res = await fetch("/api/announcements/", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "X-CSRFToken": getCookie("csrftoken"),
+          },
+          credentials: "same-origin",
+          body: JSON.stringify({
+            title: form.title.value.trim(),
+            body: form.body.value.trim(),
+          }),
+        });
+
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          noticeMsg.textContent = data.detail || data.title || data.body || "Publish failed.";
+          noticeMsg.style.color = "red";
+          return;
+        }
+
+        form.reset();
+        noticeMsg.textContent = "Announcement published.";
+        noticeMsg.style.color = "green";
+        loadNotices();
+      });
+    }
+
+    loadNotices();
+  </script>
+{% endblock %}

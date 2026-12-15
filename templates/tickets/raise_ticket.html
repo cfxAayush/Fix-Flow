@@ -74,7 +74,7 @@
 
       const file = field("photo").files[0];
       if (file && file.size > MAX_BYTES) {
-        msg.textContent = "Photo 5 MB se bada hai.";
+        msg.textContent = "Photo is too large.";
         return;
       }
 

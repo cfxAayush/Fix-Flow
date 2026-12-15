@@ -2,8 +2,9 @@ from django.db.models import Q
 from rest_framework.exceptions import PermissionDenied
 from rest_framework.permissions import IsAuthenticated
 
-from .models import Ticket , Category, TicketRating
-from .serializers import TicketSerializer, TicketRatingSerializer
+from .models import Ticket, Category, TicketRating, Announcement
+from .serializers import TicketSerializer, TicketRatingSerializer, AnnouncementSerializer
+
 
 from django.contrib.auth import get_user_model
 from django.contrib.auth.decorators import login_required
@@ -32,7 +33,31 @@ class TicketListCreateAPIView(generics.ListCreateAPIView):
     permission_classes = [IsAuthenticated]
 
     def get_queryset(self):
-        return visible_tickets_for(self.request.user)
+        qs = visible_tickets_for(self.request.user)
+        params = self.request.query_params
+
+        status_value = (params.get("status") or "").strip()
+        if status_value:
+            qs = qs.filter(status=status_value)
+
+        priority_value = (params.get("priority") or "").strip()
+        if priority_value:
+            qs = qs.filter(priority=priority_value)
+
+        search = (params.get("q") or "").strip()
+        if search:
+            qs = qs.filter(
+                Q(title__icontains=search)
+                | Q(ticket_no__icontains=search)
+                | Q(description__icontains=search)
+            )
+
+        # Demo seed tickets title "DEMO:" se start hote hain
+        hide_demo = (params.get("hide_demo") or "").lower()
+        if hide_demo in ("1", "true", "yes"):
+            qs = qs.exclude(title__startswith="DEMO:")
+
+        return qs
 
     def perform_create(self, serializer):
         user = self.request.user
@@ -44,6 +69,7 @@ class TicketListCreateAPIView(generics.ListCreateAPIView):
             block=user.block,
             flat_number=user.flat_number,
         )
+
 
 
 class TicketDetailAPIView(generics.RetrieveAPIView):
@@ -144,9 +170,35 @@ class TicketRateAPIView(APIView):
 
 
 
+class AnnouncementListCreateAPIView(generics.ListCreateAPIView):
+    serializer_class = AnnouncementSerializer
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        return Announcement.objects.filter(is_active=True).select_related("created_by")
+
+    def get_permissions(self):
+        if self.request.method == "POST":
+            return [IsStaffOrAdmin()]
+        return [IsAuthenticated()]
+
+    def perform_create(self, serializer):
+        serializer.save(created_by=self.request.user)
+
+
+@login_required(login_url="/login/")
+def notices_page(request):
+    return render(
+        request,
+        "tickets/notices.html",
+        {"can_post": request.user.role in ("staff", "admin")},
+    )
+
+
 @login_required(login_url="/login/")
 def my_tickets_page(request):
     return render(request, "tickets/my_tickets.html")
+
 
 @login_required(login_url="/login/")
 def raise_ticket_page(request):

@@ -1,15 +1,18 @@
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout, get_user_model
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Q
+from django.shortcuts import render
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 from rest_framework.views import APIView
-from django.shortcuts import render
-from django.contrib.auth.decorators import login_required
+
 from .serializers import RegisterSerializer
 
 User = get_user_model()
+
 
 
 @method_decorator(csrf_exempt, name="dispatch")
@@ -96,4 +99,35 @@ def register_page(request):
 
 @login_required(login_url="/login/")
 def dashboard_page(request):
-    return render(request, "accounts/dashboard.html")
+    from tickets.models import Announcement, Ticket
+    from tickets.views import visible_tickets_for
+
+    user = request.user
+    tickets = visible_tickets_for(user)
+    status_counts = tickets.aggregate(
+        total=Count("id"),
+        open=Count("id", filter=Q(status=Ticket.Status.OPEN)),
+        in_progress=Count("id", filter=Q(status=Ticket.Status.IN_PROGRESS)),
+        resolved=Count("id", filter=Q(status=Ticket.Status.RESOLVED)),
+    )
+    recent_tickets = tickets.select_related("category").order_by("-created_at")[:5]
+
+    notices = []
+    if user.role == "resident":
+        notices = list(
+            Announcement.objects.filter(is_active=True).order_by("-created_at")[:3]
+        )
+
+    detail_prefix = "/my-tickets/" if user.role == "resident" else "/staff/ticket/"
+
+    return render(
+        request,
+        "accounts/dashboard.html",
+        {
+            "stats": status_counts,
+            "recent_tickets": recent_tickets,
+            "notices": notices,
+            "detail_prefix": detail_prefix,
+        },
+    )
+
