@@ -18,7 +18,8 @@ from django.conf import settings
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import path, include
-from accounts.views import login_page, dashboard_page, register_page
+from accounts.views import home, login_page, dashboard_page, register_page, help_page
+
 from tickets.views import (
     my_tickets_page,
     raise_ticket_page,
@@ -32,8 +33,10 @@ from reports.views import report_page
 
 urlpatterns = [
     path('admin/', admin.site.urls),
+    path('', home, name='home'),
     path('login/', login_page, name='login-page'),
     path('dashboard/', dashboard_page, name='dashboard-page'),
+
     path('api/auth/', include('accounts.urls')),
     path('api/tickets/', include('tickets.urls')),
     path(
@@ -50,6 +53,7 @@ urlpatterns = [
     path('api/reports/', include('reports.urls')),
     path("reports/", report_page, name="reports-page"),
     path("register/", register_page, name="register-page"),
+    path("help/", help_page, name="help-page"),
 ]
 
 

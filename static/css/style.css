@@ -616,6 +616,16 @@ li {
   margin: 1rem 0 1.2rem;
 }
 
+.help-page h2 {
+  margin: 1.4rem 0 0.5rem;
+  font-size: 1rem;
+}
+
+.help-page ol,
+.help-page ul {
+  padding-left: 1.2rem;
+}
+
 .dash-section-title {
   margin: 1.4rem 0 0.6rem;
   font-size: 1rem;

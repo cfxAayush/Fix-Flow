@@ -1,7 +1,7 @@
 from django.contrib.auth import authenticate, login as django_login, logout as django_logout, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.db.models import Count, Q
-from django.shortcuts import render
+from django.shortcuts import redirect, render
 from django.utils.decorators import method_decorator
 from django.views.decorators.csrf import csrf_exempt
 from rest_framework import status
@@ -12,6 +12,13 @@ from rest_framework.views import APIView
 from .serializers import RegisterSerializer
 
 User = get_user_model()
+
+
+def home(request):
+    if request.user.is_authenticated:
+        return redirect("/dashboard/")
+    return redirect("/login/")
+
 
 
 
@@ -94,6 +101,10 @@ def login_page(request):
 
 def register_page(request):
     return render(request, "accounts/register.html")
+
+
+def help_page(request):
+    return render(request, "help.html")
 
 
 

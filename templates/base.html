@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>{% block title %}Fix-Flow{% endblock %}</title>
   {% load static %}
-  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=15">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}?v=16">
 </head>
 <body class="{% block body_class %}{% endblock %}">
   <header class="navbar navbar-app">
@@ -42,6 +42,7 @@
           {% if user.role == "admin" %}
             <a href="/reports/" class="{% if request.path == '/reports/' %}is-active{% endif %}">Reports</a>
           {% endif %}
+          <a href="/help/" class="{% if request.path == '/help/' %}is-active{% endif %}">Help</a>
         </nav>
 
         <div class="profile-menu" id="profile-menu">
@@ -66,6 +67,7 @@
       <nav class="nav-links nav-guest">
         <a href="/login/" class="{% if request.path == '/login/' %}is-active{% endif %}">Login</a>
         <a href="/register/" class="{% if request.path == '/register/' %}is-active{% endif %}">Register</a>
+        <a href="/help/" class="{% if request.path == '/help/' %}is-active{% endif %}">Help</a>
       </nav>
     {% endif %}
   </header>

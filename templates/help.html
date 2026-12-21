@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+
+{% block title %}Help — Fix-Flow{% endblock %}
+
+{% block content %}
+  <div class="help-page">
+    <h1>Help</h1>
+    <p class="ticket-meta">How to report a problem and track it.</p>
+
+    <h2>Raise a ticket</h2>
+    <ol>
+      <li>Log in and open <strong>Raise Ticket</strong>.</li>
+      <li>Write a short title, e.g. "Kitchen tap leaking".</li>
+      <li>Pick a category and priority. Use <strong>High</strong> only when it affects safety or daily use.</li>
+      <li>Add a photo if it helps staff understand the problem (max 5 MB).</li>
+      <li>Submit. You will get a ticket number like <strong>TICKET-0012</strong>.</li>
+    </ol>
+
+    <h2>What the status means</h2>
+    <table class="dash-table">
+      <tbody>
+        <tr><td>open</td><td>Received, waiting for staff to pick it up.</td></tr>
+        <tr><td>assigned</td><td>A staff member has taken your ticket.</td></tr>
+        <tr><td>in_progress</td><td>Work has started.</td></tr>
+        <tr><td>resolved</td><td>Work is done. The resolution note says what was fixed.</td></tr>
+      </tbody>
+    </table>
+
+    <h2>Rating</h2>
+    <p>After a ticket is resolved, open it from <strong>My Tickets</strong> and rate the work from 1 to 5. Each ticket can be rated once.</p>
+
+    <h2>Emergencies</h2>
+    <p>Do not use a ticket for emergencies like fire, gas leak, or someone stuck in the lift. Call directly:</p>
+    <ul>
+      <li>Society office: <em>to be added by admin</em></li>
+      <li>Security gate: <em>to be added by admin</em></li>
+      <li>Fire: 101 · Ambulance: 108 · Police: 100</li>
+    </ul>
+
+    <h2>FAQ</h2>
+    <p><strong>I can't log in.</strong> Check your username and password. If you forgot your password, contact the society office.</p>
+    <p><strong>My ticket is open for a long time.</strong> Check <strong>Notices</strong> for updates, or contact the society office with your ticket number.</p>
+    <p><strong>Can I edit or delete a ticket?</strong> Not yet. Raise a new ticket and mention the old ticket number.</p>
+  </div>
+{% endblock %}
